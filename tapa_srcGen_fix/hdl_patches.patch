@@ -1,0 +1,188 @@
+commit a807fb157a9ae848bb4414993b6ac521406b2d5d
+Author: Marco Blackwell <mblackwe@amd.com>
+Date:   Tue Jul 14 13:17:42 2026 +0100
+
+    patches
+
+diff --git a/detect_burst.v b/detect_burst.v
+index 6d6d509..68d89af 100755
+--- a/detect_burst.v
++++ b/detect_burst.v
+@@ -39,11 +39,11 @@ module detect_burst #(
+   localparam BurstBoundaryLenWidth = $clog2(4096);
+ 
+   // state
+-  reg [AddrWidth-1:0]     base_addr;
+-  reg                     base_valid;
+-  reg [BurstLenWidth-1:0] burst_len;
+-  reg [WaitTimeWidth-1:0] wait_time;
+-  reg [NextAddrWidth-1:0] next_addr;
++  reg [AddrWidth-1:0]     base_addr = {AddrWidth{1'b0}};
++  reg                     base_valid = 1'b0;
++  reg [BurstLenWidth-1:0] burst_len = {BurstLenWidth{1'b0}};
++  reg [WaitTimeWidth-1:0] wait_time = {WaitTimeWidth{1'b0}};
++  reg [NextAddrWidth-1:0] next_addr = {{(NextAddrWidth-1){1'b0}}, 1'b1};
+ 
+   // logic
+   reg                     write_enable;
+@@ -65,8 +65,8 @@ module detect_burst #(
+   assign burst_len_1_din = burst_len;
+ 
+   // register the input for timing closure
+-  reg addr_empty_n_q;
+-  reg [AddrWidth-1:0] addr_dout_q;
++  reg addr_empty_n_q = 1'b0;
++  reg [AddrWidth-1:0] addr_dout_q = {AddrWidth{1'b0}};
+   always @(posedge clk) begin
+     if (addr_full_n && burst_len_0_full_n && burst_len_1_full_n) begin
+       addr_empty_n_q <= addr_empty_n;
+diff --git a/fifo_bram.v b/fifo_bram.v
+index d6478e4..073f1f9 100755
+--- a/fifo_bram.v
++++ b/fifo_bram.v
+@@ -31,19 +31,19 @@ module fifo_bram #(
+ (* ram_style = MEM_STYLE *)
+ reg  [DATA_WIDTH-1:0] mem[0:DEPTH-1];
+ reg  [DATA_WIDTH-1:0] q_buf;
+-reg  [ADDR_WIDTH-1:0] waddr;
+-reg  [ADDR_WIDTH-1:0] raddr;
++reg  [ADDR_WIDTH-1:0] waddr = {ADDR_WIDTH{1'b0}};
++reg  [ADDR_WIDTH-1:0] raddr = {ADDR_WIDTH{1'b0}};
+ wire [ADDR_WIDTH-1:0] wnext;
+ wire [ADDR_WIDTH-1:0] rnext;
+ wire                  push;
+ wire                  pop;
+-reg  [ADDR_WIDTH-1:0] used;
+-reg                   full_n;
+-reg                   empty_n;
+-reg  [DATA_WIDTH-1:0] q_tmp;
+-reg                   show_ahead;
+-reg  [DATA_WIDTH-1:0] dout_buf;
+-reg                   dout_valid;
++reg  [ADDR_WIDTH-1:0] used = {ADDR_WIDTH{1'b0}};
++reg                   full_n = 1'b1;
++reg                   empty_n = 1'b0;
++reg  [DATA_WIDTH-1:0] q_tmp = {DATA_WIDTH{1'b0}};
++reg                   show_ahead = 1'b0;
++reg  [DATA_WIDTH-1:0] dout_buf = {DATA_WIDTH{1'b0}};
++reg                   dout_valid = 1'b0;
+ 
+ localparam DepthM1 = DEPTH[ADDR_WIDTH-1:0] - 1'd1;
+ 
+diff --git a/fifo_fwd.v b/fifo_fwd.v
+index f1369d8..10db1ac 100755
+--- a/fifo_fwd.v
++++ b/fifo_fwd.v
+@@ -27,7 +27,7 @@ module fifo_fwd #(
+   output wire [DATA_WIDTH-1:0] if_dout
+ );
+   reg [DATA_WIDTH-1:0] mem;
+-  reg                  is_mem_valid;
++  reg                  is_mem_valid = 1'b0;
+ 
+   // If mem is valid, the FIFO is not empty and is full; if read, mem becomes
+   // invalid. If mem is not valid, the FIFO is not empty if and only if written
+diff --git a/fifo_srl.v b/fifo_srl.v
+index 63ed8b2..3f9651e 100755
+--- a/fifo_srl.v
++++ b/fifo_srl.v
+@@ -34,9 +34,15 @@ module fifo_srl #(
+   wire [DATA_WIDTH - 1:0] shift_reg_data;
+   wire [DATA_WIDTH - 1:0] shift_reg_q;
+   wire                    shift_reg_ce;
+-  reg  [REAL_ADDR_WIDTH:0]     out_ptr;
+-  reg                     internal_empty_n;
+-  reg                     internal_full_n;
++  // power-up initial values matching the synchronous-reset state. On the V80 the
++  // user clock comes from a programmable wizard and the region's synchronous
++  // reset can be missed if it is not asserted while that clock is running, which
++  // leaves full_n/empty_n at the all-zero power-up state (FIFO looks both full
++  // and empty) and deadlocks the stream. Initialising at configuration makes the
++  // FIFO safe regardless of when the reset fires.
++  reg  [REAL_ADDR_WIDTH:0]     out_ptr = {(REAL_ADDR_WIDTH+1){1'b1}};
++  reg                     internal_empty_n = 1'b0;
++  reg                     internal_full_n = 1'b1;
+ 
+   (* shreg_extract = "yes" *) reg [DATA_WIDTH-1:0] mem [0:REAL_DEPTH-1];
+ 
+diff --git a/generate_last.v b/generate_last.v
+index 47155f4..cfa0411 100755
+--- a/generate_last.v
++++ b/generate_last.v
+@@ -20,8 +20,8 @@ module generate_last #(
+ );
+ 
+   // state
+-  reg                     busy;
+-  reg [BurstLenWidth-1:0] count;
++  reg                     busy = 1'b0;
++  reg [BurstLenWidth-1:0] count = {BurstLenWidth{1'b0}};
+ 
+   // logic
+   reg                     busy_next;
+diff --git a/relay_station.v b/relay_station.v
+index b52005a..724b4d7 100755
+--- a/relay_station.v
++++ b/relay_station.v
+@@ -130,18 +130,18 @@ module fifo_reg #(
+ 
+   // write
+   (* keep = "true" *)
+-  output reg                   if_full_n,
++  output reg                   if_full_n = 1'b1,
+   input  wire                  if_write_ce,
+   input  wire                  if_write,
+   input  wire [DATA_WIDTH-1:0] if_din,
+ 
+   // read
+   (* keep = "true" *)
+-  output reg                   if_empty_n,
++  output reg                   if_empty_n = 1'b0,
+   input  wire                  if_read_ce,
+   input  wire                  if_read,
+   (* keep = "true" *)
+-  output reg  [DATA_WIDTH-1:0] if_dout
++  output reg  [DATA_WIDTH-1:0] if_dout = {DATA_WIDTH{1'b0}}
+ );
+ 
+   always @ (posedge clk) begin
+@@ -283,7 +283,7 @@ assign if_empty_n = internal_empty_n;
+ 
+ /*******************************************/
+ // assign if_full_n = internal_full_n;
+-reg almost_full_q;
++reg almost_full_q = 1'b0;
+ wire almost_full = mOutPtr >= REAL_DEPTH - 1 - GRACE_PERIOD - 1 && mOutPtr != ~{REAL_ADDR_WIDTH+1{1'b0}};
+ always @ (posedge clk) almost_full_q <= almost_full;
+ assign if_full_n = ~almost_full_q;
+@@ -394,20 +394,20 @@ module fifo_bram_almost_full #(
+ 
+ (* ram_style = MEM_STYLE *)
+ reg  [DATA_WIDTH-1:0] mem[0:DEPTH-1];
+-reg  [DATA_WIDTH-1:0] q_buf;
+-reg  [ADDR_WIDTH-1:0] waddr;
+-reg  [ADDR_WIDTH-1:0] raddr;
++reg  [DATA_WIDTH-1:0] q_buf = {DATA_WIDTH{1'b0}};
++reg  [ADDR_WIDTH-1:0] waddr = {ADDR_WIDTH{1'b0}};
++reg  [ADDR_WIDTH-1:0] raddr = {ADDR_WIDTH{1'b0}};
+ wire [ADDR_WIDTH-1:0] wnext;
+ wire [ADDR_WIDTH-1:0] rnext;
+ wire                  push;
+ wire                  pop;
+-reg  [ADDR_WIDTH-1:0] used;
+-reg                   full_n;
+-reg                   empty_n;
+-reg  [DATA_WIDTH-1:0] q_tmp;
+-reg                   show_ahead;
+-reg  [DATA_WIDTH-1:0] dout_buf;
+-reg                   dout_valid;
++reg  [ADDR_WIDTH-1:0] used = {ADDR_WIDTH{1'b0}};
++reg                   full_n = 1'b1;
++reg                   empty_n = 1'b0;
++reg  [DATA_WIDTH-1:0] q_tmp = {DATA_WIDTH{1'b0}};
++reg                   show_ahead = 1'b0;
++reg  [DATA_WIDTH-1:0] dout_buf = {DATA_WIDTH{1'b0}};
++reg                   dout_valid = 1'b0;
+ 
+ localparam DepthM1 = DEPTH[ADDR_WIDTH-1:0] - 1'd1;
+ 

@@ -1,0 +1,1438 @@
+diff --git a/indexer_top.v b/indexer_top.v
+index d6097de..48e1851 100644
+--- a/indexer_top.v
++++ b/indexer_top.v
+@@ -1182,6 +1182,9 @@ wire   [63:0] topk_id_mem_0;
+ wire   [63:0] topk_id_mem_1;
+  
+   wire ap_rst_n_inv;
++  (* DONT_TOUCH = "true" *) reg [15:0] ap_rst_shift = 16'hffff;
++  wire ap_rst_kernel;
++  wire ap_rst_n_kernel;
+   wire ap_done;
+   wire ap_idle;
+   wire ap_ready;
+@@ -2152,7 +2155,16 @@ control_s_axi_U(
+     .ap_done(ap_done),
+     .ap_idle(ap_idle)
+ );
+-  assign ap_rst_n_inv = (~ap_rst_n);
++  always @(posedge ap_clk) begin
++    if (!ap_rst_n)
++      ap_rst_shift <= 16'hffff;
++    else
++      ap_rst_shift <= {ap_rst_shift[14:0], 1'b0};
++  end
++
++  assign ap_rst_kernel = ap_rst_shift[15];
++  assign ap_rst_n_kernel = ~ap_rst_kernel;
++  assign ap_rst_n_inv = ap_rst_kernel;
+   
+ fifo
+ #(
+@@ -2163,7 +2175,7 @@ fifo
+ df_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_fifo_0__dout),
+   .if_empty_n(df_fifo_0__empty_n),
+   .if_read(df_fifo_0__read),
+@@ -2183,7 +2195,7 @@ fifo
+ df_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_fifo_1__dout),
+   .if_empty_n(df_fifo_1__empty_n),
+   .if_read(df_fifo_1__read),
+@@ -2203,7 +2215,7 @@ fifo
+ df_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_fifo_2__dout),
+   .if_empty_n(df_fifo_2__empty_n),
+   .if_read(df_fifo_2__read),
+@@ -2223,7 +2235,7 @@ fifo
+ df_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_fifo_3__dout),
+   .if_empty_n(df_fifo_3__empty_n),
+   .if_read(df_fifo_3__read),
+@@ -2243,7 +2255,7 @@ fifo
+ df_fifo_4
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_fifo_4__dout),
+   .if_empty_n(df_fifo_4__empty_n),
+   .if_read(df_fifo_4__read),
+@@ -2263,7 +2275,7 @@ fifo
+ df_half_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_half_fifo_0__dout),
+   .if_empty_n(df_half_fifo_0__empty_n),
+   .if_read(df_half_fifo_0__read),
+@@ -2283,7 +2295,7 @@ fifo
+ df_half_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_half_fifo_1__dout),
+   .if_empty_n(df_half_fifo_1__empty_n),
+   .if_read(df_half_fifo_1__read),
+@@ -2297,13 +2309,13 @@ df_half_fifo_1
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ df_t_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_t_fifo_0__dout),
+   .if_empty_n(df_t_fifo_0__empty_n),
+   .if_read(df_t_fifo_0__read),
+@@ -2317,13 +2329,13 @@ df_t_fifo_0
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ df_t_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_t_fifo_1__dout),
+   .if_empty_n(df_t_fifo_1__empty_n),
+   .if_read(df_t_fifo_1__read),
+@@ -2337,13 +2349,13 @@ df_t_fifo_1
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ df_t_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_t_fifo_2__dout),
+   .if_empty_n(df_t_fifo_2__empty_n),
+   .if_read(df_t_fifo_2__read),
+@@ -2357,13 +2369,13 @@ df_t_fifo_2
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ df_t_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(df_t_fifo_3__dout),
+   .if_empty_n(df_t_fifo_3__empty_n),
+   .if_read(df_t_fifo_3__read),
+@@ -2383,7 +2395,7 @@ fifo
+ doc_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_fifo_0__dout),
+   .if_empty_n(doc_fifo_0__empty_n),
+   .if_read(doc_fifo_0__read),
+@@ -2403,7 +2415,7 @@ fifo
+ doc_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_fifo_1__dout),
+   .if_empty_n(doc_fifo_1__empty_n),
+   .if_read(doc_fifo_1__read),
+@@ -2423,7 +2435,7 @@ fifo
+ doc_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_fifo_2__dout),
+   .if_empty_n(doc_fifo_2__empty_n),
+   .if_read(doc_fifo_2__read),
+@@ -2443,7 +2455,7 @@ fifo
+ doc_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_fifo_3__dout),
+   .if_empty_n(doc_fifo_3__empty_n),
+   .if_read(doc_fifo_3__read),
+@@ -2463,7 +2475,7 @@ fifo
+ doc_half_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_0__dout),
+   .if_empty_n(doc_half_fifo_0__empty_n),
+   .if_read(doc_half_fifo_0__read),
+@@ -2483,7 +2495,7 @@ fifo
+ doc_half_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_1__dout),
+   .if_empty_n(doc_half_fifo_1__empty_n),
+   .if_read(doc_half_fifo_1__read),
+@@ -2503,7 +2515,7 @@ fifo
+ doc_half_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_2__dout),
+   .if_empty_n(doc_half_fifo_2__empty_n),
+   .if_read(doc_half_fifo_2__read),
+@@ -2523,7 +2535,7 @@ fifo
+ doc_half_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_3__dout),
+   .if_empty_n(doc_half_fifo_3__empty_n),
+   .if_read(doc_half_fifo_3__read),
+@@ -2543,7 +2555,7 @@ fifo
+ doc_half_fifo_4
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_4__dout),
+   .if_empty_n(doc_half_fifo_4__empty_n),
+   .if_read(doc_half_fifo_4__read),
+@@ -2563,7 +2575,7 @@ fifo
+ doc_half_fifo_5
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_5__dout),
+   .if_empty_n(doc_half_fifo_5__empty_n),
+   .if_read(doc_half_fifo_5__read),
+@@ -2583,7 +2595,7 @@ fifo
+ doc_half_fifo_6
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_6__dout),
+   .if_empty_n(doc_half_fifo_6__empty_n),
+   .if_read(doc_half_fifo_6__read),
+@@ -2603,7 +2615,7 @@ fifo
+ doc_half_fifo_7
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(doc_half_fifo_7__dout),
+   .if_empty_n(doc_half_fifo_7__empty_n),
+   .if_read(doc_half_fifo_7__read),
+@@ -2617,13 +2629,13 @@ doc_half_fifo_7
+ fifo
+ #(
+   .DATA_WIDTH(128 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ f_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(f_fifo_0__dout),
+   .if_empty_n(f_fifo_0__empty_n),
+   .if_read(f_fifo_0__read),
+@@ -2637,13 +2649,13 @@ f_fifo_0
+ fifo
+ #(
+   .DATA_WIDTH(128 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ f_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(f_fifo_1__dout),
+   .if_empty_n(f_fifo_1__empty_n),
+   .if_read(f_fifo_1__read),
+@@ -2657,13 +2669,13 @@ f_fifo_1
+ fifo
+ #(
+   .DATA_WIDTH(128 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ f_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(f_fifo_2__dout),
+   .if_empty_n(f_fifo_2__empty_n),
+   .if_read(f_fifo_2__read),
+@@ -2677,13 +2689,13 @@ f_fifo_2
+ fifo
+ #(
+   .DATA_WIDTH(128 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ f_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(f_fifo_3__dout),
+   .if_empty_n(f_fifo_3__empty_n),
+   .if_read(f_fifo_3__read),
+@@ -2703,7 +2715,7 @@ fifo
+ idf_count_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_count_fifo_0__dout),
+   .if_empty_n(idf_count_fifo_0__empty_n),
+   .if_read(idf_count_fifo_0__read),
+@@ -2723,7 +2735,7 @@ fifo
+ idf_count_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_count_fifo_1__dout),
+   .if_empty_n(idf_count_fifo_1__empty_n),
+   .if_read(idf_count_fifo_1__read),
+@@ -2743,7 +2755,7 @@ fifo
+ idf_count_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_count_fifo_2__dout),
+   .if_empty_n(idf_count_fifo_2__empty_n),
+   .if_read(idf_count_fifo_2__read),
+@@ -2763,7 +2775,7 @@ fifo
+ idf_count_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_count_fifo_3__dout),
+   .if_empty_n(idf_count_fifo_3__empty_n),
+   .if_read(idf_count_fifo_3__read),
+@@ -2777,13 +2789,13 @@ idf_count_fifo_3
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ idf_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_fifo_0__dout),
+   .if_empty_n(idf_fifo_0__empty_n),
+   .if_read(idf_fifo_0__read),
+@@ -2797,13 +2809,13 @@ idf_fifo_0
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ idf_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_fifo_1__dout),
+   .if_empty_n(idf_fifo_1__empty_n),
+   .if_read(idf_fifo_1__read),
+@@ -2817,13 +2829,13 @@ idf_fifo_1
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ idf_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_fifo_2__dout),
+   .if_empty_n(idf_fifo_2__empty_n),
+   .if_read(idf_fifo_2__read),
+@@ -2837,13 +2849,13 @@ idf_fifo_2
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ idf_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(idf_fifo_3__dout),
+   .if_empty_n(idf_fifo_3__empty_n),
+   .if_read(idf_fifo_3__read),
+@@ -2863,7 +2875,7 @@ fifo
+ inst_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_0__dout),
+   .if_empty_n(inst_fifo_0__empty_n),
+   .if_read(inst_fifo_0__read),
+@@ -2883,7 +2895,7 @@ fifo
+ inst_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_1__dout),
+   .if_empty_n(inst_fifo_1__empty_n),
+   .if_read(inst_fifo_1__read),
+@@ -2903,7 +2915,7 @@ fifo
+ inst_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_2__dout),
+   .if_empty_n(inst_fifo_2__empty_n),
+   .if_read(inst_fifo_2__read),
+@@ -2923,7 +2935,7 @@ fifo
+ inst_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_3__dout),
+   .if_empty_n(inst_fifo_3__empty_n),
+   .if_read(inst_fifo_3__read),
+@@ -2943,7 +2955,7 @@ fifo
+ inst_fifo_4
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_4__dout),
+   .if_empty_n(inst_fifo_4__empty_n),
+   .if_read(inst_fifo_4__read),
+@@ -2963,7 +2975,7 @@ fifo
+ inst_fifo_out_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_out_0__dout),
+   .if_empty_n(inst_fifo_out_0__empty_n),
+   .if_read(inst_fifo_out_0__read),
+@@ -2983,7 +2995,7 @@ fifo
+ inst_fifo_out_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_out_1__dout),
+   .if_empty_n(inst_fifo_out_1__empty_n),
+   .if_read(inst_fifo_out_1__read),
+@@ -3003,7 +3015,7 @@ fifo
+ inst_fifo_out_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_out_2__dout),
+   .if_empty_n(inst_fifo_out_2__empty_n),
+   .if_read(inst_fifo_out_2__read),
+@@ -3023,7 +3035,7 @@ fifo
+ inst_fifo_out_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(inst_fifo_out_3__dout),
+   .if_empty_n(inst_fifo_out_3__empty_n),
+   .if_read(inst_fifo_out_3__read),
+@@ -3043,7 +3055,7 @@ fifo
+ mul_count_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(mul_count_fifo_0__dout),
+   .if_empty_n(mul_count_fifo_0__empty_n),
+   .if_read(mul_count_fifo_0__read),
+@@ -3063,7 +3075,7 @@ fifo
+ mul_count_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(mul_count_fifo_1__dout),
+   .if_empty_n(mul_count_fifo_1__empty_n),
+   .if_read(mul_count_fifo_1__read),
+@@ -3083,7 +3095,7 @@ fifo
+ mul_count_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(mul_count_fifo_2__dout),
+   .if_empty_n(mul_count_fifo_2__empty_n),
+   .if_read(mul_count_fifo_2__read),
+@@ -3103,7 +3115,7 @@ fifo
+ mul_count_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(mul_count_fifo_3__dout),
+   .if_empty_n(mul_count_fifo_3__empty_n),
+   .if_read(mul_count_fifo_3__read),
+@@ -3123,7 +3135,7 @@ fifo
+ query_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_fifo_0__dout),
+   .if_empty_n(query_fifo_0__empty_n),
+   .if_read(query_fifo_0__read),
+@@ -3143,7 +3155,7 @@ fifo
+ query_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_fifo_1__dout),
+   .if_empty_n(query_fifo_1__empty_n),
+   .if_read(query_fifo_1__read),
+@@ -3163,7 +3175,7 @@ fifo
+ query_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_fifo_2__dout),
+   .if_empty_n(query_fifo_2__empty_n),
+   .if_read(query_fifo_2__read),
+@@ -3183,7 +3195,7 @@ fifo
+ query_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_fifo_3__dout),
+   .if_empty_n(query_fifo_3__empty_n),
+   .if_read(query_fifo_3__read),
+@@ -3203,7 +3215,7 @@ fifo
+ query_fifo_4
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_fifo_4__dout),
+   .if_empty_n(query_fifo_4__empty_n),
+   .if_read(query_fifo_4__read),
+@@ -3223,7 +3235,7 @@ fifo
+ query_half_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_half_fifo_0__dout),
+   .if_empty_n(query_half_fifo_0__empty_n),
+   .if_read(query_half_fifo_0__read),
+@@ -3243,7 +3255,7 @@ fifo
+ query_half_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(query_half_fifo_1__dout),
+   .if_empty_n(query_half_fifo_1__empty_n),
+   .if_read(query_half_fifo_1__read),
+@@ -3263,7 +3275,7 @@ fifo
+ score_count_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_count_fifo_0__dout),
+   .if_empty_n(score_count_fifo_0__empty_n),
+   .if_read(score_count_fifo_0__read),
+@@ -3283,7 +3295,7 @@ fifo
+ score_count_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_count_fifo_1__dout),
+   .if_empty_n(score_count_fifo_1__empty_n),
+   .if_read(score_count_fifo_1__read),
+@@ -3303,7 +3315,7 @@ fifo
+ score_count_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_count_fifo_2__dout),
+   .if_empty_n(score_count_fifo_2__empty_n),
+   .if_read(score_count_fifo_2__read),
+@@ -3323,7 +3335,7 @@ fifo
+ score_count_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_count_fifo_3__dout),
+   .if_empty_n(score_count_fifo_3__empty_n),
+   .if_read(score_count_fifo_3__read),
+@@ -3343,7 +3355,7 @@ fifo
+ score_merged_fifo
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_merged_fifo__dout),
+   .if_empty_n(score_merged_fifo__empty_n),
+   .if_read(score_merged_fifo__read),
+@@ -3363,7 +3375,7 @@ fifo
+ score_out_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_out_fifo_0__dout),
+   .if_empty_n(score_out_fifo_0__empty_n),
+   .if_read(score_out_fifo_0__read),
+@@ -3383,7 +3395,7 @@ fifo
+ score_out_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_out_fifo_1__dout),
+   .if_empty_n(score_out_fifo_1__empty_n),
+   .if_read(score_out_fifo_1__read),
+@@ -3403,7 +3415,7 @@ fifo
+ score_out_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_out_fifo_2__dout),
+   .if_empty_n(score_out_fifo_2__empty_n),
+   .if_read(score_out_fifo_2__read),
+@@ -3423,7 +3435,7 @@ fifo
+ score_out_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_out_fifo_3__dout),
+   .if_empty_n(score_out_fifo_3__empty_n),
+   .if_read(score_out_fifo_3__read),
+@@ -3443,7 +3455,7 @@ fifo
+ score_psum_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_psum_fifo_0__dout),
+   .if_empty_n(score_psum_fifo_0__empty_n),
+   .if_read(score_psum_fifo_0__read),
+@@ -3463,7 +3475,7 @@ fifo
+ score_psum_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_psum_fifo_1__dout),
+   .if_empty_n(score_psum_fifo_1__empty_n),
+   .if_read(score_psum_fifo_1__read),
+@@ -3483,7 +3495,7 @@ fifo
+ score_psum_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_psum_fifo_2__dout),
+   .if_empty_n(score_psum_fifo_2__empty_n),
+   .if_read(score_psum_fifo_2__read),
+@@ -3503,7 +3515,7 @@ fifo
+ score_psum_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(score_psum_fifo_3__dout),
+   .if_empty_n(score_psum_fifo_3__empty_n),
+   .if_read(score_psum_fifo_3__read),
+@@ -3523,7 +3535,7 @@ fifo
+ tf_count_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_count_fifo_0__dout),
+   .if_empty_n(tf_count_fifo_0__empty_n),
+   .if_read(tf_count_fifo_0__read),
+@@ -3543,7 +3555,7 @@ fifo
+ tf_count_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_count_fifo_1__dout),
+   .if_empty_n(tf_count_fifo_1__empty_n),
+   .if_read(tf_count_fifo_1__read),
+@@ -3563,7 +3575,7 @@ fifo
+ tf_count_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_count_fifo_2__dout),
+   .if_empty_n(tf_count_fifo_2__empty_n),
+   .if_read(tf_count_fifo_2__read),
+@@ -3583,7 +3595,7 @@ fifo
+ tf_count_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_count_fifo_3__dout),
+   .if_empty_n(tf_count_fifo_3__empty_n),
+   .if_read(tf_count_fifo_3__read),
+@@ -3597,13 +3609,13 @@ tf_count_fifo_3
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ tf_weight_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_weight_fifo_0__dout),
+   .if_empty_n(tf_weight_fifo_0__empty_n),
+   .if_read(tf_weight_fifo_0__read),
+@@ -3617,13 +3629,13 @@ tf_weight_fifo_0
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ tf_weight_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_weight_fifo_1__dout),
+   .if_empty_n(tf_weight_fifo_1__empty_n),
+   .if_read(tf_weight_fifo_1__read),
+@@ -3637,13 +3649,13 @@ tf_weight_fifo_1
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ tf_weight_fifo_2
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_weight_fifo_2__dout),
+   .if_empty_n(tf_weight_fifo_2__empty_n),
+   .if_read(tf_weight_fifo_2__read),
+@@ -3657,13 +3669,13 @@ tf_weight_fifo_2
+ fifo
+ #(
+   .DATA_WIDTH(512 - 0 + 1),
+-  .ADDR_WIDTH(1),
+-  .DEPTH(2)
++  .ADDR_WIDTH(3),
++  .DEPTH(8)
+ )
+ tf_weight_fifo_3
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(tf_weight_fifo_3__dout),
+   .if_empty_n(tf_weight_fifo_3__empty_n),
+   .if_read(tf_weight_fifo_3__read),
+@@ -3683,7 +3695,7 @@ fifo
+ topk_id_fifo
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(topk_id_fifo__dout),
+   .if_empty_n(topk_id_fifo__empty_n),
+   .if_read(topk_id_fifo__read),
+@@ -3703,7 +3715,7 @@ fifo
+ topk_id_half_fifo_0
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(topk_id_half_fifo_0__dout),
+   .if_empty_n(topk_id_half_fifo_0__empty_n),
+   .if_read(topk_id_half_fifo_0__read),
+@@ -3723,7 +3735,7 @@ fifo
+ topk_id_half_fifo_1
+ (
+   .clk(ap_clk),
+-  .reset(~ap_rst_n),
++  .reset(ap_rst_kernel),
+   .if_dout(topk_id_half_fifo_1__dout),
+   .if_empty_n(topk_id_half_fifo_1__empty_n),
+   .if_read(topk_id_half_fifo_1__read),
+@@ -3738,7 +3750,7 @@ black_hold_int
+ black_hold_int_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(black_hold_int_0__ap_start),
+   .ap_done(black_hold_int_0__ap_done),
+   .ap_idle(black_hold_int_0__ap_idle),
+@@ -3754,7 +3766,7 @@ black_hole_ap_uint512
+ black_hole_ap_uint512_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(black_hole_ap_uint512_0__ap_start),
+   .ap_done(black_hole_ap_uint512_0__ap_done),
+   .ap_idle(black_hole_ap_uint512_0__ap_idle),
+@@ -3770,7 +3782,7 @@ black_hole_int_vec
+ black_hole_int_vec_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(black_hole_int_vec_0__ap_start),
+   .ap_done(black_hole_int_vec_0__ap_done),
+   .ap_idle(black_hole_int_vec_0__ap_idle),
+@@ -3786,7 +3798,7 @@ bm25_core
+ bm25_core_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_core_0__ap_start),
+   .ap_done(bm25_core_0__ap_done),
+   .ap_idle(bm25_core_0__ap_idle),
+@@ -3838,7 +3850,7 @@ bm25_core
+ bm25_core_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_core_1__ap_start),
+   .ap_done(bm25_core_1__ap_done),
+   .ap_idle(bm25_core_1__ap_idle),
+@@ -3890,7 +3902,7 @@ bm25_core
+ bm25_core_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_core_2__ap_start),
+   .ap_done(bm25_core_2__ap_done),
+   .ap_idle(bm25_core_2__ap_idle),
+@@ -3942,7 +3954,7 @@ bm25_core
+ bm25_core_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_core_3__ap_start),
+   .ap_done(bm25_core_3__ap_done),
+   .ap_idle(bm25_core_3__ap_idle),
+@@ -3994,7 +4006,7 @@ bm25_idf
+ bm25_idf_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_idf_0__ap_start),
+   .ap_done(bm25_idf_0__ap_done),
+   .ap_idle(bm25_idf_0__ap_idle),
+@@ -4022,7 +4034,7 @@ bm25_idf
+ bm25_idf_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_idf_1__ap_start),
+   .ap_done(bm25_idf_1__ap_done),
+   .ap_idle(bm25_idf_1__ap_idle),
+@@ -4050,7 +4062,7 @@ bm25_idf
+ bm25_idf_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_idf_2__ap_start),
+   .ap_done(bm25_idf_2__ap_done),
+   .ap_idle(bm25_idf_2__ap_idle),
+@@ -4078,7 +4090,7 @@ bm25_idf
+ bm25_idf_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_idf_3__ap_start),
+   .ap_done(bm25_idf_3__ap_done),
+   .ap_idle(bm25_idf_3__ap_idle),
+@@ -4106,7 +4118,7 @@ bm25_score_acc
+ bm25_score_acc_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_acc_0__ap_start),
+   .ap_done(bm25_score_acc_0__ap_done),
+   .ap_idle(bm25_score_acc_0__ap_idle),
+@@ -4133,7 +4145,7 @@ bm25_score_acc
+ bm25_score_acc_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_acc_1__ap_start),
+   .ap_done(bm25_score_acc_1__ap_done),
+   .ap_idle(bm25_score_acc_1__ap_idle),
+@@ -4160,7 +4172,7 @@ bm25_score_acc
+ bm25_score_acc_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_acc_2__ap_start),
+   .ap_done(bm25_score_acc_2__ap_done),
+   .ap_idle(bm25_score_acc_2__ap_idle),
+@@ -4187,7 +4199,7 @@ bm25_score_acc
+ bm25_score_acc_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_acc_3__ap_start),
+   .ap_done(bm25_score_acc_3__ap_done),
+   .ap_idle(bm25_score_acc_3__ap_idle),
+@@ -4214,7 +4226,7 @@ bm25_score_mul
+ bm25_score_mul_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_mul_0__ap_start),
+   .ap_done(bm25_score_mul_0__ap_done),
+   .ap_idle(bm25_score_mul_0__ap_idle),
+@@ -4243,7 +4255,7 @@ bm25_score_mul
+ bm25_score_mul_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_mul_1__ap_start),
+   .ap_done(bm25_score_mul_1__ap_done),
+   .ap_idle(bm25_score_mul_1__ap_idle),
+@@ -4272,7 +4284,7 @@ bm25_score_mul
+ bm25_score_mul_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_mul_2__ap_start),
+   .ap_done(bm25_score_mul_2__ap_done),
+   .ap_idle(bm25_score_mul_2__ap_idle),
+@@ -4301,7 +4313,7 @@ bm25_score_mul
+ bm25_score_mul_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_score_mul_3__ap_start),
+   .ap_done(bm25_score_mul_3__ap_done),
+   .ap_idle(bm25_score_mul_3__ap_idle),
+@@ -4330,7 +4342,7 @@ bm25_tf_weight
+ bm25_tf_weight_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_tf_weight_0__ap_start),
+   .ap_done(bm25_tf_weight_0__ap_done),
+   .ap_idle(bm25_tf_weight_0__ap_idle),
+@@ -4357,7 +4369,7 @@ bm25_tf_weight
+ bm25_tf_weight_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_tf_weight_1__ap_start),
+   .ap_done(bm25_tf_weight_1__ap_done),
+   .ap_idle(bm25_tf_weight_1__ap_idle),
+@@ -4384,7 +4396,7 @@ bm25_tf_weight
+ bm25_tf_weight_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_tf_weight_2__ap_start),
+   .ap_done(bm25_tf_weight_2__ap_done),
+   .ap_idle(bm25_tf_weight_2__ap_idle),
+@@ -4411,7 +4423,7 @@ bm25_tf_weight
+ bm25_tf_weight_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(bm25_tf_weight_3__ap_start),
+   .ap_done(bm25_tf_weight_3__ap_done),
+   .ap_idle(bm25_tf_weight_3__ap_idle),
+@@ -4438,7 +4450,7 @@ merge_df
+ merge_df_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_df_0__ap_start),
+   .ap_done(merge_df_0__ap_done),
+   .ap_idle(merge_df_0__ap_idle),
+@@ -4462,7 +4474,7 @@ merge_doc_dict
+ merge_doc_dict_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_doc_dict_0__ap_start),
+   .ap_done(merge_doc_dict_0__ap_done),
+   .ap_idle(merge_doc_dict_0__ap_idle),
+@@ -4487,7 +4499,7 @@ merge_doc_dict
+ merge_doc_dict_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_doc_dict_1__ap_start),
+   .ap_done(merge_doc_dict_1__ap_done),
+   .ap_idle(merge_doc_dict_1__ap_idle),
+@@ -4512,7 +4524,7 @@ merge_doc_dict
+ merge_doc_dict_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_doc_dict_2__ap_start),
+   .ap_done(merge_doc_dict_2__ap_done),
+   .ap_idle(merge_doc_dict_2__ap_idle),
+@@ -4537,7 +4549,7 @@ merge_doc_dict
+ merge_doc_dict_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_doc_dict_3__ap_start),
+   .ap_done(merge_doc_dict_3__ap_done),
+   .ap_idle(merge_doc_dict_3__ap_idle),
+@@ -4562,7 +4574,7 @@ merge_query
+ merge_query_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_query_0__ap_start),
+   .ap_done(merge_query_0__ap_done),
+   .ap_idle(merge_query_0__ap_idle),
+@@ -4586,7 +4598,7 @@ merge_score
+ merge_score_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(merge_score_0__ap_start),
+   .ap_done(merge_score_0__ap_done),
+   .ap_idle(merge_score_0__ap_idle),
+@@ -4640,7 +4652,7 @@ read_df
+ read_df_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_df_0__ap_start),
+   .ap_done(read_df_0__ap_done),
+   .ap_idle(read_df_0__ap_idle),
+@@ -4677,7 +4689,7 @@ read_df
+ read_df_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_df_1__ap_start),
+   .ap_done(read_df_1__ap_done),
+   .ap_idle(read_df_1__ap_idle),
+@@ -4714,7 +4726,7 @@ read_doc_dict
+ read_doc_dict_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_0__ap_start),
+   .ap_done(read_doc_dict_0__ap_done),
+   .ap_idle(read_doc_dict_0__ap_idle),
+@@ -4752,7 +4764,7 @@ read_doc_dict
+ read_doc_dict_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_1__ap_start),
+   .ap_done(read_doc_dict_1__ap_done),
+   .ap_idle(read_doc_dict_1__ap_idle),
+@@ -4790,7 +4802,7 @@ read_doc_dict
+ read_doc_dict_2
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_2__ap_start),
+   .ap_done(read_doc_dict_2__ap_done),
+   .ap_idle(read_doc_dict_2__ap_idle),
+@@ -4828,7 +4840,7 @@ read_doc_dict
+ read_doc_dict_3
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_3__ap_start),
+   .ap_done(read_doc_dict_3__ap_done),
+   .ap_idle(read_doc_dict_3__ap_idle),
+@@ -4866,7 +4878,7 @@ read_doc_dict
+ read_doc_dict_4
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_4__ap_start),
+   .ap_done(read_doc_dict_4__ap_done),
+   .ap_idle(read_doc_dict_4__ap_idle),
+@@ -4904,7 +4916,7 @@ read_doc_dict
+ read_doc_dict_5
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_5__ap_start),
+   .ap_done(read_doc_dict_5__ap_done),
+   .ap_idle(read_doc_dict_5__ap_idle),
+@@ -4942,7 +4954,7 @@ read_doc_dict
+ read_doc_dict_6
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_6__ap_start),
+   .ap_done(read_doc_dict_6__ap_done),
+   .ap_idle(read_doc_dict_6__ap_idle),
+@@ -4980,7 +4992,7 @@ read_doc_dict
+ read_doc_dict_7
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_doc_dict_7__ap_start),
+   .ap_done(read_doc_dict_7__ap_done),
+   .ap_idle(read_doc_dict_7__ap_idle),
+@@ -5018,7 +5030,7 @@ read_inst
+ read_inst_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_inst_0__ap_start),
+   .ap_done(read_inst_0__ap_done),
+   .ap_idle(read_inst_0__ap_idle),
+@@ -5056,7 +5068,7 @@ read_query
+ read_query_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_query_0__ap_start),
+   .ap_done(read_query_0__ap_done),
+   .ap_idle(read_query_0__ap_idle),
+@@ -5093,7 +5105,7 @@ read_query
+ read_query_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(read_query_1__ap_start),
+   .ap_done(read_query_1__ap_done),
+   .ap_idle(read_query_1__ap_idle),
+@@ -5130,7 +5142,7 @@ split_id
+ split_id_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(split_id_0__ap_start),
+   .ap_done(split_id_0__ap_done),
+   .ap_idle(split_id_0__ap_idle),
+@@ -5153,7 +5165,7 @@ topk_parallel_cmp
+ topk_parallel_cmp_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(topk_parallel_cmp_0__ap_start),
+   .ap_done(topk_parallel_cmp_0__ap_done),
+   .ap_idle(topk_parallel_cmp_0__ap_idle),
+@@ -5174,7 +5186,7 @@ write_id
+ write_id_0
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(write_id_0__ap_start),
+   .ap_done(write_id_0__ap_done),
+   .ap_idle(write_id_0__ap_idle),
+@@ -5214,7 +5226,7 @@ write_id
+ write_id_1
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(write_id_1__ap_start),
+   .ap_done(write_id_1__ap_done),
+   .ap_idle(write_id_1__ap_idle),
+@@ -5263,7 +5275,7 @@ async_mmap
+ df_buffer_0__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_df_buffer_0_ARADDR),
+   .m_axi_ARBURST(m_axi_df_buffer_0_ARBURST),
+   .m_axi_ARCACHE(m_axi_df_buffer_0_ARCACHE),
+@@ -5331,7 +5343,7 @@ async_mmap
+ df_buffer_1__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_df_buffer_1_ARADDR),
+   .m_axi_ARBURST(m_axi_df_buffer_1_ARBURST),
+   .m_axi_ARCACHE(m_axi_df_buffer_1_ARCACHE),
+@@ -5399,7 +5411,7 @@ async_mmap
+ doc_mem_0__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_0_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_0_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_0_ARCACHE),
+@@ -5467,7 +5479,7 @@ async_mmap
+ doc_mem_1__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_1_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_1_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_1_ARCACHE),
+@@ -5535,7 +5547,7 @@ async_mmap
+ doc_mem_2__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_2_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_2_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_2_ARCACHE),
+@@ -5603,7 +5615,7 @@ async_mmap
+ doc_mem_3__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_3_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_3_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_3_ARCACHE),
+@@ -5671,7 +5683,7 @@ async_mmap
+ doc_mem_4__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_4_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_4_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_4_ARCACHE),
+@@ -5739,7 +5751,7 @@ async_mmap
+ doc_mem_5__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_5_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_5_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_5_ARCACHE),
+@@ -5807,7 +5819,7 @@ async_mmap
+ doc_mem_6__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_6_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_6_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_6_ARCACHE),
+@@ -5875,7 +5887,7 @@ async_mmap
+ doc_mem_7__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_doc_mem_7_ARADDR),
+   .m_axi_ARBURST(m_axi_doc_mem_7_ARBURST),
+   .m_axi_ARCACHE(m_axi_doc_mem_7_ARCACHE),
+@@ -5943,7 +5955,7 @@ async_mmap
+ inst_mem__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_inst_mem_ARADDR),
+   .m_axi_ARBURST(m_axi_inst_mem_ARBURST),
+   .m_axi_ARCACHE(m_axi_inst_mem_ARCACHE),
+@@ -6011,7 +6023,7 @@ async_mmap
+ query_bitmap_mem_0__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_query_bitmap_mem_0_ARADDR),
+   .m_axi_ARBURST(m_axi_query_bitmap_mem_0_ARBURST),
+   .m_axi_ARCACHE(m_axi_query_bitmap_mem_0_ARCACHE),
+@@ -6079,7 +6091,7 @@ async_mmap
+ query_bitmap_mem_1__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_query_bitmap_mem_1_ARADDR),
+   .m_axi_ARBURST(m_axi_query_bitmap_mem_1_ARBURST),
+   .m_axi_ARCACHE(m_axi_query_bitmap_mem_1_ARCACHE),
+@@ -6147,7 +6159,7 @@ async_mmap
+ topk_id_mem_0__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_topk_id_mem_0_ARADDR),
+   .m_axi_ARBURST(m_axi_topk_id_mem_0_ARBURST),
+   .m_axi_ARCACHE(m_axi_topk_id_mem_0_ARCACHE),
+@@ -6215,7 +6227,7 @@ async_mmap
+ topk_id_mem_1__m_axi
+ (
+   .clk(ap_clk),
+-  .rst(~ap_rst_n),
++  .rst(ap_rst_kernel),
+   .m_axi_ARADDR(m_axi_topk_id_mem_1_ARADDR),
+   .m_axi_ARBURST(m_axi_topk_id_mem_1_ARBURST),
+   .m_axi_ARCACHE(m_axi_topk_id_mem_1_ARCACHE),
+@@ -6274,7 +6286,7 @@ indexer_top_fsm
+ __tapa_fsm_unit
+ (
+   .ap_clk(ap_clk),
+-  .ap_rst_n(ap_rst_n),
++  .ap_rst_n(ap_rst_n_kernel),
+   .ap_start(ap_start),
+   .ap_done(ap_done),
+   .ap_idle(ap_idle),
